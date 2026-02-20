@@ -3,6 +3,7 @@ pub use std::{collections::HashMap, fs};
 pub use ttdsave_loader::{
     chunks_reader::{
         ordl::{DispatchRecord, Order, OrderList},
+        pats::Settings,
         vehs::{VehType, Vehicle},
     },
     data_reader::Value,
@@ -15,6 +16,7 @@ pub struct Sav {
     pub data: HashMap<String, HashMap<u32, Value>>,
     pub vehs: HashMap<u32, Vehicle>,
     pub ordl: HashMap<u32, OrderList>,
+    pub pats: Settings,
 }
 
 #[frb(mirror(Order))]
@@ -46,6 +48,7 @@ pub struct OrderListM {
 pub struct VehicleM {
     pub name: String,
     pub order_list_index: Option<usize>,
+    pub owner: u8,
     pub veh_type: VehType,
 }
 
@@ -56,6 +59,12 @@ pub enum VehTypeM {
     AirCraft,
     Train,
     Ship,
+}
+
+#[frb(mirror(Settings))]
+#[derive(Debug, Clone)]
+pub struct SettingsM {
+    pub ticks_per_minute: u16,
 }
 
 #[flutter_rust_bridge::frb(sync)]

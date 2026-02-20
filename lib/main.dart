@@ -36,6 +36,7 @@ class _MainShellState extends State<MainShell> {
   int _selectedIndex = 0;
   SaveGame? _saveGame;
   String? _filePath;
+  bool _isLoading = false;
 
   Future<void> _pickFile() async {
     try {
@@ -45,15 +46,27 @@ class _MainShellState extends State<MainShell> {
       );
 
       if (result != null && result.files.single.path != null) {
-        _filePath = result.files.single.path;
-        final saveGame = readSav(filename: _filePath!);
-
         setState(() {
-          _saveGame = saveGame;
+          _isLoading = true;
         });
+
+        final saveGame = await Future(
+          () => readSav(filename: result.files.single.path!),
+        );
+
+        if (mounted) {
+          setState(() {
+            _filePath = result.files.single.path;
+            _saveGame = saveGame;
+            _isLoading = false;
+          });
+        }
       }
     } catch (e) {
       if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text('Error loading file: $e')));
@@ -71,45 +84,73 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Row(
+      body: Stack(
         children: [
-          NavigationRail(
-            selectedIndex: _selectedIndex,
-            onDestinationSelected: (index) {
-              setState(() {
-                _selectedIndex = index;
-              });
-            },
-            labelType: NavigationRailLabelType.all,
-            destinations: const [
-              NavigationRailDestination(
-                icon: Icon(Icons.info_outline),
-                selectedIcon: Icon(Icons.info),
-                label: Text('Info'),
+          Row(
+            children: [
+              NavigationRail(
+                selectedIndex: _selectedIndex,
+                onDestinationSelected: _isLoading
+                    ? null
+                    : (index) {
+                        setState(() {
+                          _selectedIndex = index;
+                        });
+                      },
+                labelType: NavigationRailLabelType.all,
+                destinations: const [
+                  NavigationRailDestination(
+                    icon: Icon(Icons.info_outline),
+                    selectedIcon: Icon(Icons.info),
+                    label: Text('Info'),
+                  ),
+                  NavigationRailDestination(
+                    icon: Icon(Icons.train_outlined),
+                    selectedIcon: Icon(Icons.train),
+                    label: Text('Vehicles'),
+                  ),
+                ],
               ),
-              NavigationRailDestination(
-                icon: Icon(Icons.train_outlined),
-                selectedIcon: Icon(Icons.train),
-                label: Text('Vehicles'),
+              const VerticalDivider(thickness: 1, width: 1),
+              Expanded(
+                child: _selectedIndex == 0
+                    ? HomePage(
+                        saveGame: _saveGame,
+                        filePath: _filePath,
+                        onLoadSave: _setSaveGame,
+                        onNavigateToViewer: () {
+                          setState(() {
+                            _selectedIndex = 1;
+                          });
+                        },
+                        onPickFile: _pickFile,
+                      )
+                    : VehiclesViewerPage(
+                        saveGame: _saveGame,
+                        filePath: _filePath,
+                      ),
               ),
             ],
           ),
-          const VerticalDivider(thickness: 1, width: 1),
-          Expanded(
-            child: _selectedIndex == 0
-                ? HomePage(
-                    saveGame: _saveGame,
-                    filePath: _filePath,
-                    onLoadSave: _setSaveGame,
-                    onNavigateToViewer: () {
-                      setState(() {
-                        _selectedIndex = 1;
-                      });
-                    },
-                    onPickFile: _pickFile,
-                  )
-                : VehiclesViewerPage(saveGame: _saveGame, filePath: _filePath),
-          ),
+          if (_isLoading)
+            Container(
+              color: Colors.black54,
+              child: const Center(
+                child: Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CircularProgressIndicator(),
+                        SizedBox(height: 16),
+                        Text('Loading save file...'),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -207,6 +248,13 @@ class HomePage extends StatelessWidget {
             'Vehicles with Orders',
             '$vehiclesWithOrders',
             Icons.checklist,
+          ),
+          const SizedBox(height: 16),
+          _buildStatCard(
+            context,
+            'Ticks per Minute',
+            '${saveGame!.pats.ticksPerMinute}',
+            Icons.timer,
           ),
           const SizedBox(height: 32),
           Text(

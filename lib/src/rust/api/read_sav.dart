@@ -6,7 +6,7 @@
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 SaveGame readSav({required String filename}) =>
     RustLib.instance.api.crateApiReadSavReadSav(filename: filename);
@@ -89,11 +89,18 @@ class SaveGame {
   final Map<String, Map<int, Value>> data;
   final Map<int, Vehicle> vehs;
   final Map<int, OrderList> ordl;
+  final Settings pats;
 
-  const SaveGame({required this.data, required this.vehs, required this.ordl});
+  const SaveGame({
+    required this.data,
+    required this.vehs,
+    required this.ordl,
+    required this.pats,
+  });
 
   @override
-  int get hashCode => data.hashCode ^ vehs.hashCode ^ ordl.hashCode;
+  int get hashCode =>
+      data.hashCode ^ vehs.hashCode ^ ordl.hashCode ^ pats.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -102,7 +109,24 @@ class SaveGame {
           runtimeType == other.runtimeType &&
           data == other.data &&
           vehs == other.vehs &&
-          ordl == other.ordl;
+          ordl == other.ordl &&
+          pats == other.pats;
+}
+
+class Settings {
+  final int ticksPerMinute;
+
+  const Settings({required this.ticksPerMinute});
+
+  @override
+  int get hashCode => ticksPerMinute.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Settings &&
+          runtimeType == other.runtimeType &&
+          ticksPerMinute == other.ticksPerMinute;
 }
 
 enum VehType { roadVeh, airCraft, train, ship }
@@ -110,17 +134,22 @@ enum VehType { roadVeh, airCraft, train, ship }
 class Vehicle {
   final String name;
   final BigInt? orderListIndex;
+  final int owner;
   final VehType vehType;
 
   const Vehicle({
     required this.name,
     this.orderListIndex,
+    required this.owner,
     required this.vehType,
   });
 
   @override
   int get hashCode =>
-      name.hashCode ^ orderListIndex.hashCode ^ vehType.hashCode;
+      name.hashCode ^
+      orderListIndex.hashCode ^
+      owner.hashCode ^
+      vehType.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -129,5 +158,6 @@ class Vehicle {
           runtimeType == other.runtimeType &&
           name == other.name &&
           orderListIndex == other.orderListIndex &&
+          owner == other.owner &&
           vehType == other.vehType;
 }

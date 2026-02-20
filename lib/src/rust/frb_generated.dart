@@ -467,8 +467,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   SaveGame dco_decode_save_game(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return SaveGame(
       data:
           dco_decode_Map_String_Map_u_32_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerValue_None_None(
@@ -476,7 +476,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           ),
       vehs: dco_decode_Map_u_32_vehicle_None(arr[1]),
       ordl: dco_decode_Map_u_32_order_list_None(arr[2]),
+      pats: dco_decode_settings(arr[3]),
     );
+  }
+
+  @protected
+  Settings dco_decode_settings(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 1)
+      throw Exception('unexpected arr length: expect 1 but see ${arr.length}');
+    return Settings(ticksPerMinute: dco_decode_u_16(arr[0]));
   }
 
   @protected
@@ -519,12 +529,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Vehicle dco_decode_vehicle(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return Vehicle(
       name: dco_decode_String(arr[0]),
       orderListIndex: dco_decode_opt_box_autoadd_usize(arr[1]),
-      vehType: dco_decode_veh_type(arr[2]),
+      owner: dco_decode_u_8(arr[2]),
+      vehType: dco_decode_veh_type(arr[3]),
     );
   }
 
@@ -918,7 +929,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         );
     var var_vehs = sse_decode_Map_u_32_vehicle_None(deserializer);
     var var_ordl = sse_decode_Map_u_32_order_list_None(deserializer);
-    return SaveGame(data: var_data, vehs: var_vehs, ordl: var_ordl);
+    var var_pats = sse_decode_settings(deserializer);
+    return SaveGame(
+      data: var_data,
+      vehs: var_vehs,
+      ordl: var_ordl,
+      pats: var_pats,
+    );
+  }
+
+  @protected
+  Settings sse_decode_settings(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_ticksPerMinute = sse_decode_u_16(deserializer);
+    return Settings(ticksPerMinute: var_ticksPerMinute);
   }
 
   @protected
@@ -962,10 +986,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_name = sse_decode_String(deserializer);
     var var_orderListIndex = sse_decode_opt_box_autoadd_usize(deserializer);
+    var var_owner = sse_decode_u_8(deserializer);
     var var_vehType = sse_decode_veh_type(deserializer);
     return Vehicle(
       name: var_name,
       orderListIndex: var_orderListIndex,
+      owner: var_owner,
       vehType: var_vehType,
     );
   }
@@ -1363,6 +1389,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     );
     sse_encode_Map_u_32_vehicle_None(self.vehs, serializer);
     sse_encode_Map_u_32_order_list_None(self.ordl, serializer);
+    sse_encode_settings(self.pats, serializer);
+  }
+
+  @protected
+  void sse_encode_settings(Settings self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_16(self.ticksPerMinute, serializer);
   }
 
   @protected
@@ -1405,6 +1438,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.name, serializer);
     sse_encode_opt_box_autoadd_usize(self.orderListIndex, serializer);
+    sse_encode_u_8(self.owner, serializer);
     sse_encode_veh_type(self.vehType, serializer);
   }
 

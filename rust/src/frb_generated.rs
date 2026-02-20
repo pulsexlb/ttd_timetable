@@ -139,11 +139,17 @@ const _: fn() = || {
             SaveGame.data;
         let _: std::collections::HashMap<u32, crate::api::read_sav::Vehicle> = SaveGame.vehs;
         let _: std::collections::HashMap<u32, crate::api::read_sav::OrderList> = SaveGame.ordl;
+        let _: crate::api::read_sav::Settings = SaveGame.pats;
+    }
+    {
+        let Settings = None::<crate::api::read_sav::Settings>.unwrap();
+        let _: u16 = Settings.ticks_per_minute;
     }
     {
         let Vehicle = None::<crate::api::read_sav::Vehicle>.unwrap();
         let _: String = Vehicle.name;
         let _: Option<usize> = Vehicle.order_list_index;
+        let _: u8 = Vehicle.owner;
         let _: crate::api::read_sav::VehType = Vehicle.veh_type;
     }
 };
@@ -488,10 +494,22 @@ impl SseDecode for crate::api::read_sav::SaveGame {
             <std::collections::HashMap<u32, crate::api::read_sav::OrderList>>::sse_decode(
                 deserializer,
             );
+        let mut var_pats = <crate::api::read_sav::Settings>::sse_decode(deserializer);
         return crate::api::read_sav::SaveGame {
             data: var_data,
             vehs: var_vehs,
             ordl: var_ordl,
+            pats: var_pats,
+        };
+    }
+}
+
+impl SseDecode for crate::api::read_sav::Settings {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_ticksPerMinute = <u16>::sse_decode(deserializer);
+        return crate::api::read_sav::Settings {
+            ticks_per_minute: var_ticksPerMinute,
         };
     }
 }
@@ -548,10 +566,12 @@ impl SseDecode for crate::api::read_sav::Vehicle {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_orderListIndex = <Option<usize>>::sse_decode(deserializer);
+        let mut var_owner = <u8>::sse_decode(deserializer);
         let mut var_vehType = <crate::api::read_sav::VehType>::sse_decode(deserializer);
         return crate::api::read_sav::Vehicle {
             name: var_name,
             order_list_index: var_orderListIndex,
+            owner: var_owner,
             veh_type: var_vehType,
         };
     }
@@ -678,6 +698,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::read_sav::SaveGame
             self.0.data.into_into_dart().into_dart(),
             self.0.vehs.into_into_dart().into_dart(),
             self.0.ordl.into_into_dart().into_dart(),
+            self.0.pats.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -690,6 +711,23 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::read_sav::SaveGame
     for crate::api::read_sav::SaveGame
 {
     fn into_into_dart(self) -> FrbWrapper<crate::api::read_sav::SaveGame> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::read_sav::Settings> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [self.0.ticks_per_minute.into_into_dart().into_dart()].into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::read_sav::Settings>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::read_sav::Settings>>
+    for crate::api::read_sav::Settings
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::read_sav::Settings> {
         self.into()
     }
 }
@@ -722,6 +760,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::read_sav::Vehicle>
         [
             self.0.name.into_into_dart().into_dart(),
             self.0.order_list_index.into_into_dart().into_dart(),
+            self.0.owner.into_into_dart().into_dart(),
             self.0.veh_type.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -1030,6 +1069,14 @@ impl SseEncode for crate::api::read_sav::SaveGame {
         <std::collections::HashMap<u32, crate::api::read_sav::OrderList>>::sse_encode(
             self.ordl, serializer,
         );
+        <crate::api::read_sav::Settings>::sse_encode(self.pats, serializer);
+    }
+}
+
+impl SseEncode for crate::api::read_sav::Settings {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u16>::sse_encode(self.ticks_per_minute, serializer);
     }
 }
 
@@ -1092,6 +1139,7 @@ impl SseEncode for crate::api::read_sav::Vehicle {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.name, serializer);
         <Option<usize>>::sse_encode(self.order_list_index, serializer);
+        <u8>::sse_encode(self.owner, serializer);
         <crate::api::read_sav::VehType>::sse_encode(self.veh_type, serializer);
     }
 }
