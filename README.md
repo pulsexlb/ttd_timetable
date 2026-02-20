@@ -1,16 +1,28 @@
 # ttd_timetable
 
-A new Flutter project.
+A openttd vehicle timetable viewer.
 
-## Getting Started
+## Quick Started
+### Install dependencies for your system
+You need to install lzma support for your system. also install rust and flutter.
+If you're using nixos, you can enable nix-shell.
 
-This project is a starting point for a Flutter application.
+### Build and generate rust
+Once you installed rust, you can run
+```bash
+cargo install flutter_rust_bridge_codegen
+flutter_rust_bridge_codegen generate
+```
+to generate the rusty flutter code.
 
-A few resources to get you started if this is your first Flutter project:
+and build the rust project by
+```bash
+cd rust
+cargo build
+```
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### Run the app
+Once you built the rust project, you can run the app by
+```bash
+flutter run
+```
