@@ -230,6 +230,13 @@ class TimetableTab extends StatelessWidget {
 
   const TimetableTab({super.key, required this.orders});
 
+  String _formatTicks(int ticks) {
+    final days = ticks ~/ 106560;
+    final hours = (ticks % 106560) ~/ 4440;
+    final minutes = (ticks % 4440) ~/ 74;
+    return '+$days:$hours:$minutes ($ticks)';
+  }
+
   @override
   Widget build(BuildContext context) {
     final ordersWithTimetable = orders
@@ -272,7 +279,7 @@ class TimetableTab extends StatelessWidget {
                   spacing: 8,
                   runSpacing: 4,
                   children: dispatch.slots.asMap().entries.map((e) {
-                    return Chip(label: Text('Slot ${e.key + 1}: ${e.value}'));
+                    return Chip(label: Text(_formatTicks(e.value)));
                   }).toList(),
                 ),
               ],
