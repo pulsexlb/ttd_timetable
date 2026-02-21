@@ -551,6 +551,36 @@ class OrdersTab extends StatelessWidget {
 
   const OrdersTab({super.key, required this.orders});
 
+  String _getOrderTypeLabel(OrderType? type) {
+    if (type == null) return '?';
+    switch (type) {
+      case OrderType.begin:
+        return 'Begin';
+      case OrderType.nothing:
+        return 'Nothing';
+      case OrderType.goToStation:
+        return 'To Station';
+      case OrderType.goToDepot:
+        return 'To Depot';
+      case OrderType.loading:
+        return 'Loading';
+      case OrderType.leaveStation:
+        return 'Leave Station';
+      case OrderType.dummy:
+        return 'Dummy';
+      case OrderType.goToWaypoint:
+        return 'To Waypoint';
+      case OrderType.conditional:
+        return 'Conditional';
+      case OrderType.implicit:
+        return 'Implicit';
+      case OrderType.end:
+        return 'End';
+      case OrderType.invaild:
+        return 'Invalid';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (orders.isEmpty) {
@@ -570,7 +600,7 @@ class OrdersTab extends StatelessWidget {
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Type: ${order.ordType ?? "?"}'),
+                Text('Type: ${_getOrderTypeLabel(order.ordType)}'),
                 Text('Dest: ${order.dest ?? "?"}'),
                 if (order.travelTime != null)
                   Text('Travel: ${order.travelTime} ticks'),

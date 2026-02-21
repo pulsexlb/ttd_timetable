@@ -124,7 +124,7 @@ const _: fn() = || {
     {
         let Order = None::<crate::api::read_sav::Order>.unwrap();
         let _: Option<u16> = Order.dest;
-        let _: Option<u8> = Order.ord_type;
+        let _: Option<crate::api::read_sav::OrderType> = Order.ord_type;
         let _: Option<u32> = Order.travel_time;
         let _: Option<u32> = Order.wait_time;
         let _: Option<crate::api::read_sav::DispatchRecord> = Order.dispatch_records;
@@ -372,6 +372,17 @@ impl SseDecode for Option<i64> {
     }
 }
 
+impl SseDecode for Option<crate::api::read_sav::OrderType> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::read_sav::OrderType>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<u16> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -394,17 +405,6 @@ impl SseDecode for Option<u32> {
     }
 }
 
-impl SseDecode for Option<u8> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<u8>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
 impl SseDecode for Option<usize> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -420,7 +420,7 @@ impl SseDecode for crate::api::read_sav::Order {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_dest = <Option<u16>>::sse_decode(deserializer);
-        let mut var_ordType = <Option<u8>>::sse_decode(deserializer);
+        let mut var_ordType = <Option<crate::api::read_sav::OrderType>>::sse_decode(deserializer);
         let mut var_travelTime = <Option<u32>>::sse_decode(deserializer);
         let mut var_waitTime = <Option<u32>>::sse_decode(deserializer);
         let mut var_dispatchRecords =
@@ -440,6 +440,28 @@ impl SseDecode for crate::api::read_sav::OrderList {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_orders = <Vec<crate::api::read_sav::Order>>::sse_decode(deserializer);
         return crate::api::read_sav::OrderList { orders: var_orders };
+    }
+}
+
+impl SseDecode for crate::api::read_sav::OrderType {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::read_sav::OrderType::Begin,
+            1 => crate::api::read_sav::OrderType::Nothing,
+            2 => crate::api::read_sav::OrderType::GoToStation,
+            3 => crate::api::read_sav::OrderType::GoToDepot,
+            4 => crate::api::read_sav::OrderType::Loading,
+            5 => crate::api::read_sav::OrderType::LeaveStation,
+            6 => crate::api::read_sav::OrderType::Dummy,
+            7 => crate::api::read_sav::OrderType::GoToWaypoint,
+            8 => crate::api::read_sav::OrderType::Conditional,
+            9 => crate::api::read_sav::OrderType::Implicit,
+            10 => crate::api::read_sav::OrderType::End,
+            11 => crate::api::read_sav::OrderType::Invaild,
+            _ => unreachable!("Invalid variant for OrderType: {}", inner),
+        };
     }
 }
 
@@ -688,6 +710,37 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::read_sav::OrderLis
     for crate::api::read_sav::OrderList
 {
     fn into_into_dart(self) -> FrbWrapper<crate::api::read_sav::OrderList> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::read_sav::OrderType> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            crate::api::read_sav::OrderType::Begin => 0.into_dart(),
+            crate::api::read_sav::OrderType::Nothing => 1.into_dart(),
+            crate::api::read_sav::OrderType::GoToStation => 2.into_dart(),
+            crate::api::read_sav::OrderType::GoToDepot => 3.into_dart(),
+            crate::api::read_sav::OrderType::Loading => 4.into_dart(),
+            crate::api::read_sav::OrderType::LeaveStation => 5.into_dart(),
+            crate::api::read_sav::OrderType::Dummy => 6.into_dart(),
+            crate::api::read_sav::OrderType::GoToWaypoint => 7.into_dart(),
+            crate::api::read_sav::OrderType::Conditional => 8.into_dart(),
+            crate::api::read_sav::OrderType::Implicit => 9.into_dart(),
+            crate::api::read_sav::OrderType::End => 10.into_dart(),
+            crate::api::read_sav::OrderType::Invaild => 11.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::read_sav::OrderType>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::read_sav::OrderType>>
+    for crate::api::read_sav::OrderType
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::read_sav::OrderType> {
         self.into()
     }
 }
@@ -964,6 +1017,16 @@ impl SseEncode for Option<i64> {
     }
 }
 
+impl SseEncode for Option<crate::api::read_sav::OrderType> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::read_sav::OrderType>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<u16> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -984,16 +1047,6 @@ impl SseEncode for Option<u32> {
     }
 }
 
-impl SseEncode for Option<u8> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <u8>::sse_encode(value, serializer);
-        }
-    }
-}
-
 impl SseEncode for Option<usize> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1008,7 +1061,7 @@ impl SseEncode for crate::api::read_sav::Order {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<u16>>::sse_encode(self.dest, serializer);
-        <Option<u8>>::sse_encode(self.ord_type, serializer);
+        <Option<crate::api::read_sav::OrderType>>::sse_encode(self.ord_type, serializer);
         <Option<u32>>::sse_encode(self.travel_time, serializer);
         <Option<u32>>::sse_encode(self.wait_time, serializer);
         <Option<crate::api::read_sav::DispatchRecord>>::sse_encode(
@@ -1022,6 +1075,32 @@ impl SseEncode for crate::api::read_sav::OrderList {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Vec<crate::api::read_sav::Order>>::sse_encode(self.orders, serializer);
+    }
+}
+
+impl SseEncode for crate::api::read_sav::OrderType {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::read_sav::OrderType::Begin => 0,
+                crate::api::read_sav::OrderType::Nothing => 1,
+                crate::api::read_sav::OrderType::GoToStation => 2,
+                crate::api::read_sav::OrderType::GoToDepot => 3,
+                crate::api::read_sav::OrderType::Loading => 4,
+                crate::api::read_sav::OrderType::LeaveStation => 5,
+                crate::api::read_sav::OrderType::Dummy => 6,
+                crate::api::read_sav::OrderType::GoToWaypoint => 7,
+                crate::api::read_sav::OrderType::Conditional => 8,
+                crate::api::read_sav::OrderType::Implicit => 9,
+                crate::api::read_sav::OrderType::End => 10,
+                crate::api::read_sav::OrderType::Invaild => 11,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 

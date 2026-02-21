@@ -6,7 +6,7 @@
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 SaveGame readSav({required String filename}) =>
     RustLib.instance.api.crateApiReadSavReadSav(filename: filename);
@@ -36,7 +36,7 @@ class DispatchRecord {
 
 class Order {
   final int? dest;
-  final int? ordType;
+  final OrderType? ordType;
   final int? travelTime;
   final int? waitTime;
   final DispatchRecord? dispatchRecords;
@@ -83,6 +83,21 @@ class OrderList {
       other is OrderList &&
           runtimeType == other.runtimeType &&
           orders == other.orders;
+}
+
+enum OrderType {
+  begin,
+  nothing,
+  goToStation,
+  goToDepot,
+  loading,
+  leaveStation,
+  dummy,
+  goToWaypoint,
+  conditional,
+  implicit,
+  end,
+  invaild,
 }
 
 class SaveGame {

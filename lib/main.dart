@@ -63,6 +63,7 @@ class _MainShellState extends State<MainShell> {
         }
       }
     } catch (e) {
+      print(e);
       if (mounted) {
         setState(() {
           _isLoading = false;

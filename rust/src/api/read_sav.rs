@@ -2,7 +2,7 @@ use flutter_rust_bridge::frb;
 pub use std::{collections::HashMap, fs};
 pub use ttdsave_loader::{
     chunks_reader::{
-        ordl::{DispatchRecord, Order, OrderList},
+        ordl::{DispatchRecord, Order, OrderList, OrderType},
         pats::Settings,
         vehs::{VehType, Vehicle},
     },
@@ -23,7 +23,7 @@ pub struct Sav {
 #[derive(Debug)]
 pub struct OrderM {
     pub dest: Option<u16>,
-    pub ord_type: Option<u8>,
+    pub ord_type: Option<OrderType>,
     pub travel_time: Option<u32>,
     pub wait_time: Option<u32>,
     pub dispatch_records: Option<DispatchRecord>,
@@ -41,6 +41,23 @@ pub struct DispatchRecordM {
 #[derive(Debug)]
 pub struct OrderListM {
     pub orders: Vec<Order>,
+}
+
+#[derive(Debug)]
+#[frb(mirror(OrderType))]
+pub enum OrderTypeM {
+    Begin,
+    Nothing,
+    GoToStation,
+    GoToDepot,
+    Loading,
+    LeaveStation,
+    Dummy,
+    GoToWaypoint,
+    Conditional,
+    Implicit,
+    End,
+    Invaild,
 }
 
 #[frb(mirror(Vehicle))]
